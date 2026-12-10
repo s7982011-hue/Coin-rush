@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101426"><title>Coin Rush</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:16px;display:grid;place-items:center;background:radial-gradient(circle at top,#30416d,#101426 65%);font-family:system-ui;color:#fff}
+main{width:min(100%,500px);padding:20px;border:1px solid #465783;border-radius:25px;background:#151e38;box-shadow:0 18px 55px #0008}
+header,.stats,.foot{display:flex;justify-content:space-between;gap:8px;align-items:center}.brand{color:#67e5bd;font-weight:900;letter-spacing:2px;font-size:12px}
+h1{font-size:44px;line-height:1;margin:12px 0 5px}.sub,.hint{color:#c6cde2;font-size:13px}
+.stats{margin:16px 0}.stat{flex:1;text-align:center;background:#253153;border-radius:13px;padding:9px}.stat b{display:block;color:#ffd166;font-size:22px}.stat small{color:#c6cde2}
+.arena{height:300px;position:relative;overflow:hidden;border-radius:18px;border:1px solid #465783;background:linear-gradient(145deg,#2a3a66,#1b2544);touch-action:manipulation}
+#coin{display:none;position:absolute;width:62px;height:62px;border:0;border-radius:50%;font-size:29px;background:radial-gradient(circle at 35% 30%,#fff7c6,#ffd166 50%,#db851f);box-shadow:0 0 25px #ffd16699;cursor:pointer}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#10182dcc}
+#overlay h2{margin:0 0 8px}#overlay p{color:#d1d8eb;font-size:14px}
+button.start{border:0;border-radius:30px;padding:13px 25px;background:linear-gradient(90deg,#ffe08a,#ffb83f);font-weight:900;font-size:16px;color:#352207}
+.hint{text-align:center}.foot{font-size:11px;color:#c6cde2;margin-top:14px}
+</style></head>
+<body><main>
+<header><span class="brand">★ MINI ARCADE</span><span>BEST: <b id="best">0</b></span></header>
+<h1>COIN RUSH</h1><div class="sub">30 सेकंड में ज्यादा से ज्यादा सोने के सिक्के पकड़ो!</div>
+<div class="stats"><div class="stat"><b id="score">0</b><small>स्कोर</small></div><div class="stat"><b id="time">30</b><small>समय</small></div><div class="stat"><b id="combo">x1</b><small>कॉम्बो</small></div></div>
+<div class="arena" id="arena"><button id="coin" aria-label="सिक्का पकड़ो">₹</button><div id="overlay"><h2>तैयार हो? 🪙</h2><p>सिक्के पर टैप करो। लगातार सही टैप से कॉम्बो बढ़ेगा!</p><button class="start" id="start">गेम शुरू करो</button></div></div>
+<p class="hint">खाली जगह पर टैप करने से कॉम्बो x1 हो जाएगा।</p>
+<div class="foot"><span>🏆 हाई स्कोर अपने फोन में सेव</span><span>मोबाइल गेम</span></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);let score=0,time=30,combo=1,best=+(localStorage.getItem('coinrush_best')||0),running=false,tick,move;
+el('best').textContent=best;
+function moveCoin(){let a=el('arena'),c=el('coin');c.style.left=(8+Math.random()*(a.clientWidth-78))+'px';c.style.top=(8+Math.random()*(a.clientHeight-78))+'px'}
+function finish(){running=false;clearInterval(tick);clearInterval(move);el('coin').style.display='none';if(score>best){best=score;localStorage.setItem('coinrush_best',best);el('best').textContent=best}
+el('overlay').style.display='flex';el('overlay').innerHTML=`<h2>गेम खत्म! 🎉</h2><p>तुम्हारा स्कोर <b>${score}</b> है। अपना रिकॉर्ड तोड़ने के लिए फिर खेलो।</p><button class="start" id="again">फिर से खेलो</button>`;el('again').onclick=startGame}
+function startGame(){score=0;time=30;combo=1;running=true;el('score').textContent=0;el('time').textContent=30;el('combo').textContent='x1';el('overlay').style.display='none';el('coin').style.display='block';moveCoin();tick=setInterval(()=>{time--;el('time').textContent=time;if(time<=0)finish()},1000);move=setInterval(moveCoin,1600)}
+el('start').onclick=startGame;el('coin').onclick=e=>{e.stopPropagation();if(!running)return;score+=10*combo;combo=Math.min(5,combo+1);el('score').textContent=score;el('combo').textContent='x'+combo;moveCoin()};
+el('arena').onclick=e=>{if(running&&e.target!==el('coin')){combo=1;el('combo').textContent='x1'}};
+window.onresize=()=>{if(running)moveCoin()};
+</script></body></html>
